@@ -1,77 +1,84 @@
-# Transport & Livraison — Spring Boot 4 (Java 17+)
+# Transport & Livraison
 
-Plateforme unique de gestion de **courses de taxi** et de **livraisons de colis**.
-Cœur du modèle : une entité `Mission` (type `COURSE` ou `LIVRAISON`) partagée par
-les chauffeurs/livreurs, les véhicules, le moteur d'attribution, la tarification et les statistiques.
+Application de gestion de courses de taxi et de livraisons de colis. Le frontend Angular est servi par Spring Boot ; les règles métier, la persistance et les API REST restent dans le backend Java.
 
-## Lancer le projet (VSCode)
+## Prérequis
 
-1. Installer : JDK 17 ou 21, Maven (ou utiliser `mvnw` si présent), puis dans VSCode les extensions
-   **Extension Pack for Java** et **Spring Boot Extension Pack**.
-2. Ouvrir le dossier `transport` (Fichier > Ouvrir un dossier).
-3. Terminal : `mvn spring-boot:run` (ou bouton ▶ sur `TransportApplication`).
-4. Ouvrir <http://localhost:8081>.
+- JDK 17 ou plus récent
+- Maven 3.9+
+- Node.js 22.22.3 et npm 10+ pour développer Angular directement
 
-> Si `mvnw` est absent : générer un projet vide avec *Spring Initializr* (Ctrl+Shift+P > "Spring Initializr:
-> Create a Maven Project") et copier `mvnw`, `mvnw.cmd` et le dossier `.mvn/` dans ce projet.
-> Garder le `pom.xml` de ce projet (version fixée : Spring Boot 4.1.1).
+Maven installe Node.js 22.22.3 dans `target/` pour compiler Angular lors d’un build ; aucune installation Node locale n’est nécessaire pour produire le JAR.
 
-Base de données : **H2 en mémoire** par défaut (données de démo recréées à chaque démarrage).
-Pour MySQL : créer la base (ou laisser `createDatabaseIfNotExist`), régler `application-mysql.properties`
-puis lancer `mvn spring-boot:run -Dspring-boot.run.profiles=mysql`.
+## Lancer l’application
+
+```bash
+mvn spring-boot:run
+```
+
+Ouvrir <http://localhost:8081>. Le build Maven compile le frontend Angular et le copie dans l’application Spring Boot.
+
+Pour développer le frontend avec rechargement automatique, démarrer Spring Boot dans un terminal puis Angular dans un autre :
+
+```bash
+# Terminal 1, à la racine du dépôt
+mvn spring-boot:run
+
+# Terminal 2
+cd frontend
+npm ci
+npm start
+```
+
+Angular est alors servi sur <http://localhost:4200> et transmet `/api` à Spring Boot sur le port 8081. Pour tester uniquement Angular : `cd frontend && npm run build`.
+
+## Base de données
+
+H2 en mémoire est utilisé par défaut ; les données de démonstration sont recréées au démarrage. Pour MySQL, configurer `src/main/resources/application-mysql.properties`, puis lancer :
+
+```bash
+mvn spring-boot:run -Dspring-boot.run.profiles=mysql
+```
 
 ## Comptes de démonstration
 
 | Compte | Mot de passe | Rôle | Droits |
 | --- | --- | --- | --- |
-| admin | admin123 | ADMIN | tout, y compris Paramètres |
-| manager | manager123 | MANAGER | gestion métier + statistiques |
-| operator | operator123 | OPERATOR | missions, clients, attribution, changement de statut |
-| user | user123 | USER | consultation |
+| admin | admin123 | ADMIN | toutes les fonctions, y compris les paramètres |
+| manager | manager123 | MANAGER | gestion métier et statistiques |
+| operator | operator123 | OPERATOR | missions, clients, incidents et changements de statut |
+| client | client123 | USER | consultation |
+
+L’inscription depuis Angular crée un compte `USER`. Les API utilisent HTTP Basic ; l’interface conserve les identifiants dans la session du navigateur.
 
 ## Architecture
 
-`controller (rest + web) -> service -> service/impl -> repository -> entity`, avec `dto`, `mapper`,
-`exception` (handlers REST et web), `security`, `config`, `util`.
+`frontend/` contient l’application Angular autonome. Spring Boot sert ses fichiers compilés et expose les API `/api/**`. Le backend suit `controller/rest -> service -> repository -> entity`, avec DTO, mappers, gestion centralisée des erreurs, sécurité et configuration.
 
-## Workflow des missions
+## Fonctionnalités
 
-`CREEE -> ASSIGNEE -> PRISE_EN_CHARGE -> EN_COURS -> TERMINEE`, états alternatifs `ANNULEE`, `ECHEC`, `RETOURNEE`
-(table de transitions dans `StatutMission`). Une transition interdite renvoie HTTP 422.
+- Tableau de bord avec activité, missions en attente et ressources disponibles.
+- Gestion paginée, recherche, filtres, création, modification et suppression des clients, chauffeurs, véhicules et missions, selon le rôle.
+- Attribution automatique ou manuelle d’une mission, suivi de statut, déclaration et résolution d’incidents, preuve de livraison.
+- Statistiques d’activité et de revenus ; paramètres de tarification et d’attribution.
 
-## Attribution (score)
+Workflow des missions : `CREEE -> ASSIGNEE -> PRISE_EN_CHARGE -> EN_COURS -> TERMINEE`, avec les états alternatifs `ANNULEE`, `ECHEC` et `RETOURNEE`.
 
-Éligibles : chauffeur `DISPONIBLE`, permis valide, véhicule `DISPONIBLE`, capacité suffisante, aucune mission active.
-`score = coefDistance x facteurPriorite x 1/(1+distance) + coefZone x memeZone + coefCharge x 1/(1+missionsDuJour)`
-(coefficients modifiables dans Paramètres). Verrou pessimiste + transaction pour éviter les doubles attributions.
+## API REST
 
-## API REST (HTTP Basic, ex. `-u manager:manager123`)
+Les API sont accessibles avec HTTP Basic, par exemple `curl -u manager:manager123 http://localhost:8081/api/missions`.
 
 | Méthode | URL | Rôle |
 | --- | --- | --- |
-| GET/POST | `/api/chauffeurs`, `/api/vehicules`, `/api/clients` | liste paginée (`page,size,sort,q,statut`) / création |
+| GET/POST | `/api/auth/me`, `/api/auth/register` | identité de l’utilisateur / inscription publique |
+| GET/POST | `/api/chauffeurs`, `/api/vehicules`, `/api/clients` | lecture authentifiée / création selon rôle |
 | GET/PUT/DELETE | `/api/{ressource}/{id}` | détail / modification / suppression |
-| PATCH | `/api/chauffeurs/{id}/status`, `/api/vehicules/{id}/status` | changement de statut |
-| GET | `/api/chauffeurs/available`, `/api/vehicules/available` | disponibles |
-| GET/POST | `/api/missions` | liste filtrée (`type,statut,priorite,chauffeurId,from,to,q`) / création |
+| PATCH | `/api/chauffeurs/{id}/status`, `/api/vehicules/{id}/status` | ADMIN, MANAGER, OPERATOR |
+| GET/POST | `/api/missions` | liste filtrée / création |
 | GET | `/api/missions/pending`, `/{id}/candidates`, `/{id}/tracking`, `/{id}/incidents` | |
-| POST | `/api/missions/{id}/assign` | corps vide = auto, `{"chauffeurId":3}` = manuel |
-| POST | `/api/missions/{id}/pickup`, `/start`, `/complete`, `/cancel`, `/fail`, `/return`, `/incidents` | workflow |
-| PUT | `/api/incidents/{id}/resolve` | résolution |
-| GET | `/api/statistics/dashboard`, `/revenue`, `/activity` | `from,to,type,chauffeurId,zone` |
-| GET/PUT | `/api/parametres`, `/api/parametres/{cle}` | ADMIN pour PUT |
+| POST | `/api/missions/{id}/assign`, `/{id}/pickup`, `/{id}/start`, `/{id}/complete`, `/{id}/cancel`, `/{id}/fail`, `/{id}/return`, `/{id}/incidents` | workflow |
+| GET/PUT | `/api/incidents`, `/api/incidents/{id}/resolve` | gestion des incidents |
+| GET | `/api/statistics/dashboard`, `/revenue`, `/activity` | tableau de bord / statistiques |
+| GET/PUT | `/api/parametres`, `/api/parametres/{cle}` | ADMIN pour modification |
 
-Exemples :
-
-```bash
-curl -u manager:manager123 "http://localhost:8081/api/missions?statut=CREEE&sort=datePrevue,desc"
-curl -u operator:operator123 -X POST http://localhost:8081/api/missions/6/assign
-curl -u operator:operator123 -X POST http://localhost:8081/api/missions/6/pickup
-curl -u operator:operator123 -X POST http://localhost:8081/api/missions/6/start
-curl -u operator:operator123 -X POST -H "Content-Type: application/json" \
-     -d '{"nomReceptionnaire":"Mme Rabe","codeConfirmation":"CONF-1"}' \
-   http://localhost:8081/api/missions/7/complete
-```
-
-Codes d'erreur : 400 (validation / règle métier), 401/403 (sécurité), 404, 409 (conflit : doublon, chauffeur indisponible…),
-422 (transition de statut interdite).
+Les listes acceptent la pagination Spring (`page`, `size`, `sort`) ainsi que leurs filtres métier. Les erreurs API renvoient un corps JSON et les codes HTTP correspondants (400, 401, 403, 404, 409 ou 422).

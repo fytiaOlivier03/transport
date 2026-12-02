@@ -5,11 +5,6 @@ import java.util.EnumSet;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * Workflow unifie des missions (course taxi ou livraison).
- * CREEE -> ASSIGNEE -> PRISE_EN_CHARGE -> EN_COURS -> TERMINEE
- * Etats alternatifs : ANNULEE, ECHEC, RETOURNEE
- */
 public enum StatutMission {
     CREEE, ASSIGNEE, PRISE_EN_CHARGE, EN_COURS, TERMINEE, ANNULEE, ECHEC, RETOURNEE;
 

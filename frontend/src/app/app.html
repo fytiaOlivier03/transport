@@ -1,0 +1,48 @@
+@if (auth.user(); as user) {
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" routerLink="/dashboard">
+        <span class="brand-mark">T</span>
+        <span><strong>Transit</strong><small>Gestion transport</small></span>
+      </a>
+      <nav aria-label="Navigation principale">
+        <a routerLink="/dashboard" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+          <span class="nav-icon">▦</span>Vue d’ensemble
+        </a>
+        <a routerLink="/missions" routerLinkActive="active"><span class="nav-icon">⇄</span>Missions</a>
+        <a routerLink="/chauffeurs" routerLinkActive="active"><span class="nav-icon">♙</span>Chauffeurs</a>
+        <a routerLink="/vehicules" routerLinkActive="active"><span class="nav-icon">▰</span>Véhicules</a>
+        <a routerLink="/clients" routerLinkActive="active"><span class="nav-icon">♧</span>Clients</a>
+        @if (canManage) {
+          <a routerLink="/incidents" routerLinkActive="active"><span class="nav-icon">⚑</span>Incidents</a>
+        }
+        @if (canViewStatistics) {
+          <a routerLink="/statistiques" routerLinkActive="active"><span class="nav-icon">▤</span>Statistiques</a>
+        }
+        @if (isAdmin) {
+          <a routerLink="/parametres" routerLinkActive="active"><span class="nav-icon">⚙</span>Paramètres</a>
+        }
+      </nav>
+      <div class="sidebar-foot">
+        <span class="avatar">{{ user.username.slice(0, 1).toUpperCase() }}</span>
+        <span class="account">
+          <strong>{{ user.username }}</strong>
+          <small>{{ user.roles[0]?.replace('ROLE_', '') }}</small>
+        </span>
+        <button class="icon-button" type="button" aria-label="Se déconnecter" title="Se déconnecter" (click)="logout()">↪</button>
+      </div>
+    </aside>
+    <main class="main-area">
+      <header class="topbar">
+        <div><span class="eyebrow">ESPACE DE GESTION</span>
+          <div class="topbar-title">Transport &amp; livraison</div>
+        </div>
+        <div class="topbar-meta">
+          <span class="status-dot"></span>Connecté <span class="topbar-user">{{ user.username }}</span></div>
+      </header>
+      <section class="page-content"><router-outlet /></section>
+    </main>
+  </div>
+} @else {
+  <router-outlet />
+}

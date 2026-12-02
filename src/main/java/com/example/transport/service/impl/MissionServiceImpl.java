@@ -118,7 +118,6 @@ public class MissionServiceImpl implements MissionService {
         missionRepository.delete(m);
     }
 
-    // ------------------------------------------------------------ ATTRIBUTION
 
     @Override
     @Transactional
@@ -156,7 +155,6 @@ public class MissionServiceImpl implements MissionService {
         }
     }
 
-    /** Operation transactionnelle : verifie, lie mission/chauffeur/vehicule et change les statuts. */
     private void affecter(Mission m, Chauffeur c) {
         affectationService.verifierEligibilite(m, c);
         transition(m, StatutMission.ASSIGNEE);
@@ -258,9 +256,6 @@ public class MissionServiceImpl implements MissionService {
         return mapper.toTracking(chercher(id));
     }
 
-    // ----------------------------------------------------------------- OUTILS
-
-    /** Applique une transition du workflow ; les transitions incoherentes sont refusees. */
     private void transition(Mission m, StatutMission cible) {
         if (!m.getStatut().peutPasserA(cible)) {
             throw new InvalidOperationException("Transition interdite : " + m.getStatut() + " -> " + cible);

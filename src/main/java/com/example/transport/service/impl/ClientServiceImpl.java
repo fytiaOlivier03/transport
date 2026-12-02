@@ -76,7 +76,7 @@ public class ClientServiceImpl implements ClientService {
 
     @Override
     public List<ClientResponse> tous() {
-        return clientRepository.findAll(Sort.by("nom")).stream().map(c -> mapper.toResponse(c)).toList();
+        return clientRepository.findAll(Sort.by(Client::getNom)).stream().map(c -> mapper.toResponse(c)).toList();
     }
 
     @Override

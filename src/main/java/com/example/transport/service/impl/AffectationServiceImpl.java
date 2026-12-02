@@ -20,10 +20,6 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
 
-/**
- * Moteur d'attribution : eligibilite + score.
- * score = coefDistance x facteurPriorite x 1/(1+distance) + coefZone x memeZone + coefCharge x 1/(1+missionsDuJour)
- */
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)

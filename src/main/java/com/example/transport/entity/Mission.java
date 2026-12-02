@@ -8,7 +8,6 @@ import lombok.Setter;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-/** Mission = course de taxi (COURSE) ou livraison de colis (LIVRAISON). */
 @Entity
 @Table(name = "mission")
 @Getter

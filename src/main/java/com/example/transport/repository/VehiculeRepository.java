@@ -14,5 +14,7 @@ public interface VehiculeRepository extends JpaRepository<Vehicule, Long>, JpaSp
 
     List<Vehicule> findByStatut(StatutVehicule statut);
 
+    List<Vehicule> findAllByOrderByImmatriculationAsc();
+
     long countByStatut(StatutVehicule statut);
 }

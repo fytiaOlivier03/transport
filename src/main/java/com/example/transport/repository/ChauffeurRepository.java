@@ -27,7 +27,6 @@ public interface ChauffeurRepository extends JpaRepository<Chauffeur, Long>, Jpa
 
     long countByStatut(StatutChauffeur statut);
 
-    /** Verrou pessimiste : evite que deux attributions simultanees prennent le meme chauffeur. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select c from Chauffeur c where c.id = :id")
     Optional<Chauffeur> findByIdForUpdate(@Param("id") Long id);
