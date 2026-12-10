@@ -1,5 +1,5 @@
 import { DecimalPipe } from '@angular/common';
-import { Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { ApiService } from './api.service';
 import { errorMessage } from './error-message';
 
@@ -85,6 +85,7 @@ interface ActivityStats {
 })
 export class StatisticsPage implements OnInit {
   private readonly api = inject(ApiService);
+  private readonly changeDetector = inject(ChangeDetectorRef);
   from = this.defaultFrom();
   to = new Date().toISOString().slice(0, 10);
   type = '';
@@ -121,15 +122,23 @@ export class StatisticsPage implements OnInit {
       next: (value) => {
         this.revenue = value;
         this.loading = false;
+        this.changeDetector.markForCheck();
       },
       error: (error: unknown) => {
         this.error = errorMessage(error, 'Impossible de charger les revenus.');
         this.loading = false;
+        this.changeDetector.markForCheck();
       },
     });
     this.api.get<ActivityStats>('/statistics/activity', filters).subscribe({
-      next: (value) => this.activity = value,
-      error: (error: unknown) => this.error = errorMessage(error, 'Impossible de charger l’activité.'),
+      next: (value) => {
+        this.activity = value;
+        this.changeDetector.markForCheck();
+      },
+      error: (error: unknown) => {
+        this.error = errorMessage(error, 'Impossible de charger l’activité.');
+        this.changeDetector.markForCheck();
+      },
     });
   }
 

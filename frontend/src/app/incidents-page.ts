@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ApiService, Incident, PageResponse } from './api.service';
 import { errorMessage } from './error-message';
@@ -29,6 +29,7 @@ import { errorMessage } from './error-message';
 })
 export class IncidentsPage implements OnInit {
   private readonly api = inject(ApiService);
+  private readonly changeDetector = inject(ChangeDetectorRef);
   incidents: Incident[] = [];
   page: PageResponse<Incident> | null = null;
   resolutions: Record<number, string> = {};
@@ -52,7 +53,10 @@ export class IncidentsPage implements OnInit {
   resolve(incident: Incident): void {
     this.api.put(`/incidents/${incident.id}/resolve`, { resolution: this.resolutions[incident.id] }).subscribe({
       next: () => this.load(this.page?.page ?? 0),
-      error: (error: unknown) => this.error = errorMessage(error, 'Impossible de résoudre cet incident.'),
+      error: (error: unknown) => {
+        this.error = errorMessage(error, 'Impossible de résoudre cet incident.');
+        this.changeDetector.markForCheck();
+      },
     });
   }
 
@@ -66,10 +70,12 @@ export class IncidentsPage implements OnInit {
         this.page = result;
         this.incidents = result.content;
         this.loading = false;
+        this.changeDetector.markForCheck();
       },
       error: (error: unknown) => {
         this.error = errorMessage(error, 'Impossible de charger les incidents.');
         this.loading = false;
+        this.changeDetector.markForCheck();
       },
     });
   }

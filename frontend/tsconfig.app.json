@@ -3,7 +3,8 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
-    "types": []
+    "types": [],
+    "lib": ["ES2022", "dom"]
   },
   "include": [
     "src/**/*.ts"

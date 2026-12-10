@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { ApiService, Parametre } from './api.service';
 import { errorMessage } from './error-message';
 
@@ -24,6 +24,7 @@ import { errorMessage } from './error-message';
 })
 export class SettingsPage implements OnInit {
   private readonly api = inject(ApiService);
+  private readonly changeDetector = inject(ChangeDetectorRef);
   settings: Parametre[] = [];
   values: Record<string, string> = {};
   loading = true;
@@ -36,10 +37,12 @@ export class SettingsPage implements OnInit {
       next: (settings) => {
         this.settings = settings;
         this.loading = false;
+        this.changeDetector.markForCheck();
       },
       error: (error: unknown) => {
         this.error = errorMessage(error, 'Impossible de charger les paramètres.');
         this.loading = false;
+        this.changeDetector.markForCheck();
       },
     });
   }
@@ -59,10 +62,12 @@ export class SettingsPage implements OnInit {
         this.values[updated.cle] = updated.valeur;
         this.saving = '';
         this.success = `Le paramètre ${updated.cle} a été mis à jour.`;
+        this.changeDetector.markForCheck();
       },
       error: (error: unknown) => {
         this.saving = '';
         this.error = errorMessage(error, 'Impossible de modifier ce paramètre.');
+        this.changeDetector.markForCheck();
       },
     });
   }
