@@ -99,8 +99,10 @@ export class DashboardPage implements OnInit {
       error: (error: unknown) => this.error = errorMessage(error, 'Impossible de charger le tableau de bord.'),
     });
     if (this.auth.hasRole('ROLE_ADMIN', 'ROLE_MANAGER', 'ROLE_OPERATOR')) {
-      this.api.get<Mission[]>('/missions/pending').subscribe({
-        next: (value) => this.pending = value.slice(0, 6),
+      this.api.get<PageResponse<Mission>>('/missions', {
+        page: 0, size: 6, sort: 'priorite,desc', statut: 'CREEE',
+      }).subscribe({
+        next: (value) => this.pending = value.content,
         error: (error: unknown) => this.error = errorMessage(error, 'Impossible de charger les missions en attente.'),
       });
     }

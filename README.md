@@ -4,7 +4,7 @@ Application de gestion de courses de taxi et de livraisons de colis. Le frontend
 
 ## Prérequis
 
-- JDK 17 ou plus récent
+- JDK 25 ou plus récent (Java 25 est la version LTS actuelle)
 - Maven 3.9+
 - Node.js 22.22.3 et npm 10+ pour développer Angular directement
 

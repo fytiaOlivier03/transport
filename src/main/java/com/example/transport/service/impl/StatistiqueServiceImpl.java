@@ -37,16 +37,15 @@ public class StatistiqueServiceImpl implements StatistiqueService {
     @Override
     public DashboardResponse dashboard() {
         LocalDate aujourdhui = LocalDate.now();
-        List<Mission> terminees = missionRepository.findByStatutAndDateFinBetween(
+        MissionRepository.DashboardMetrics missionsTerminees = missionRepository.calculerTotaux(
                 StatutMission.TERMINEE, aujourdhui.atStartOfDay(), aujourdhui.atTime(LocalTime.MAX));
-        BigDecimal ca = somme(terminees, Mission::getPrix);
         return new DashboardResponse(
                 chauffeurRepository.countByStatut(StatutChauffeur.DISPONIBLE), chauffeurRepository.count(),
                 vehiculeRepository.countByStatut(StatutVehicule.DISPONIBLE), vehiculeRepository.count(),
                 missionRepository.countByStatut(StatutMission.CREEE),
                 missionRepository.countByStatutIn(EnumSet.of(
                         StatutMission.ASSIGNEE, StatutMission.PRISE_EN_CHARGE, StatutMission.EN_COURS)),
-                terminees.size(), ca);
+                missionsTerminees.getMissionsTerminees(), missionsTerminees.getChiffreAffaires());
     }
 
     @Override
