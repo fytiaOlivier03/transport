@@ -320,11 +320,13 @@ export class ResourcePage implements OnInit {
     request.subscribe({
       next: () => {
         this.busy = false;
+        this.changeDetector.markForCheck();
         void this.router.navigateByUrl(`/${this.kind}`);
       },
       error: (error: unknown) => {
         this.busy = false;
         this.error = errorMessage(error, `Impossible d’enregistrer ce ${this.definition?.singular ?? 'élément'}.`);
+        this.changeDetector.markForCheck();
       },
     });
   }

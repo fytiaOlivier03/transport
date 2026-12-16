@@ -41,7 +41,7 @@ interface Tracking {
           @if (item.preuve) { <div class="proof-box"><strong>Preuve de livraison</strong><span>Réceptionnaire : {{ item.preuve.nomReceptionnaire }} · Code : {{ item.preuve.codeConfirmation }}</span></div> }
         </section>
         <aside class="panel action-panel">
-          <div class="panel-heading"><div><h2>Actions</h2><p>Faire avancer le workflow</p></div></div>
+          <div class="panel-heading"><div><h2>Gestion du statut</h2><p>Statut actuel : {{ item.statut.replace('_', ' ') }}</p></div></div>
           @if (item.statut === 'CREEE' && canOperate) {
             <button class="button primary full" type="button" [disabled]="busy" (click)="assignAutomatically()">Attribuer automatiquement</button>
             @if (candidates.length) {
